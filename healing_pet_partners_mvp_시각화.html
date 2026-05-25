@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>힐링 펫 파트너스 - MVP</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    background: linear-gradient(135deg, #FFE5D9 0%, #FFCAD4 50%, #F4ACB7 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #2D2D2D;
+  }
+  
+  .header-title {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .header-title h1 { font-size: 28px; font-weight: 800; margin-bottom: 5px; }
+  .header-title p { font-size: 14px; opacity: 0.95; }
+  
+  .phone-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1800px;
+    margin: 0 auto;
+  }
+  
+  .phone {
+    width: 360px;
+    height: 740px;
+    background: #1a1a1a;
+    border-radius: 45px;
+    padding: 12px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.25), 0 0 0 2px #333;
+    position: relative;
+    flex-shrink: 0;
+  }
+  
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    width: 110px; height: 28px;
+    background: #1a1a1a;
+    border-radius: 20px;
+    z-index: 100;
+  }
+  
+  .screen {
+    width: 100%;
+    height: 100%;
+    background: #FFF8F5;
+    border-radius: 35px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .screen-label {
+    text-align: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 12px;
+    background: rgba(0,0,0,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; }
+  
+  /* 공통 헤더 */
+  .status-bar {
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 30px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2D2D2D;
+  }
+  
+  .app-header {
+    padding: 12px 20px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    border-bottom: 1px solid #F0E5DC;
+  }
+  .app-header h2 { font-size: 18px; font-weight: 700; }
+  .app-header .icons { display: flex; gap: 14px; font-size: 18px; }
+  
+  .back-btn {
+    background: none; border: none; font-size: 20px;
+    cursor: pointer; padding: 0; color: #2D2D2D;
+  }
+  
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    scrollbar-width: thin;
+  }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-thumb { background: #FFB5A7; border-radius: 2px; }
+  
+  /* 하단 네비 */
+  .bottom-nav {
+    display: flex;
+    background: white;
+    border-top: 1px solid #F0E5DC;
+    padding: 10px 0 14px;
+  }
+  .nav-item {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    cursor: pointer;
+  }
+  .nav-item .icon { font-size: 22px; display: block; margin-bottom: 3px; }
+  .nav-item.active { color: #FF6B6B; font-weight: 700; }
+  
+  /* ========== 화면 1: 홈 ========== */
+  .hero-card {
+    background: linear-gradient(135deg, #FF6B6B 0%, #FFA07A 100%);
+    border-radius: 20px;
+    padding: 20px;
+    color: white;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '🐕';
+    position: absolute;
+    right: -10px; bottom: -20px;
+    font-size: 100px;
+    opacity: 0.2;
+  }
+  .hero-card .greeting { font-size: 13px; opacity: 0.9; margin-bottom: 4px; }
+  .hero-card .pet-name { font-size: 22px; font-weight: 800; margin-bottom: 12px; }
+  .hero-card .status { 
+    background: rgba(255,255,255,0.25); 
+    padding: 8px 14px; 
+    border-radius: 12px; 
+    font-size: 12px;
+    display: inline-block;
+    backdrop-filter: blur(10px);
+  }
+  
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .action-card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(255,107,107,0.08);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .action-card:hover { transform: translateY(-3px); }
+  .action-card .emoji { font-size: 32px; display: block; margin-bottom: 8px; }
+  .action-card .title { font-size: 13px; font-weight: 700; color: #2D2D2D; }
+  .action-card .desc { font-size: 11px; color: #888; margin-top: 3px; }
+  
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 18px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-title .more { font-size: 12px; color: #FF6B6B; font-weight: 500; }
+  
+  .recommended-sitter {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    margin-bottom: 10px;
+  }
+  .sitter-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FFD3A5, #FD9D81);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .sitter-info { flex: 1; }
+  .sitter-info .name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .sitter-info .meta { font-size: 11px; color: #888; }
+  .sitter-info .tags { display: flex; gap: 4px; margin-top: 6px; }
+  .tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    background: #FFF0EC;
+    color: #FF6B6B;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+  .match-score {
+    text-align: center;
+    background: linear-gradient(135deg, #FF6B6B, #FFA07A);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 12px;
+    min-width: 50px;
+  }
+  .match-score .num { font-size: 18px; font-weight: 800; }
+  .match-score .label { font-size: 9px; opacity: 0.9; }
+  
+  /* ========== 화면 2: 매칭 결과 ========== */
+  .dog-summary {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .dog-emoji {
+    width: 50px; height: 50px;
+    background: #FFE5D9;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .dog-summary .info { flex: 1; }
+  .dog-summary .name { font-weight: 700; font-size: 15px; }
+  .dog-summary .breed { font-size: 12px; color: #888; }
+  .dog-summary .schedule { font-size: 11px; color: #FF6B6B; font-weight: 600; margin-top: 3px; }
+  
+  .sitter-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .sitter-card.selected { border-color: #FF6B6B; }
+  .sitter-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  
+  .grade-badge {
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .grade-우수 { background: #D4F1D4; color: #2D7A2D; }
+  .grade-양호 { background: #FFF0D4; color: #B8860B; }
+  
+  /* ========== 매칭 점수 차트 ========== */
+  .score-display {
+    background: linear-gradient(135deg, #FFF0EC, #FFE5D9);
+    border-radius: 16px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .score-display .big-score {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .score-display .total { font-size: 13px; color: #888; margin-top: 4px; }
+  .score-display .grade {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    background: white;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #FF6B6B;
+  }
+  
+  .score-breakdown {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-label { width: 50px; color: #555; font-weight: 600; }
+  .score-bar {
+    flex: 1;
+    height: 8px;
+    background: #F0E5DC;
+    border-radius: 4px;
+    margin: 0 10px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B6B, #FFA07A);
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+  .score-value { font-weight: 700; color: #FF6B6B; min-width: 38px; text-align: right; }
+  
+  .ai-analysis {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 2px dashed #FFB5A7;
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ai-badge {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: white;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .ai-section { margin-bottom: 12px; }
+  .ai-section:last-child { margin-bottom: 0; }
+  .ai-section-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .ai-section ul { list-style: none; padding-left: 0; }
+  .ai-section li {
+    font-size: 11.5px;
+    color: #555;
+    line-height: 1.6;
+    padding-left: 14px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .ai-section li::before {
+    content: '•';
+    color: #FF6B6B;
+    position: absolute;
+    left: 0;
+    font-weight: bold;
+  }
+  
+  .warning-box {
+    background: #FFF7E6;
+    border-left: 3px solid #FFA500;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #8B6914;
+    line-height: 1.5;
+  }
+  
+  /* ========== 버튼 ========== */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    background: white;
+    border-top: 1px solid #F0E5DC;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255,107,107,0.3);
+  }
+  .btn-secondary {
+    background: #F5F0EC;
+    color: #555;
+  }
+  
+  /* ========== 화면 3: 실시간 모니터링 ========== */
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FF3B3B;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  
+  .map-container {
+    height: 220px;
+    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(76,175,80,0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(76,175,80,0.1) 1px, transparent 1px);
+    background-size: 25px 25px;
+  }
+  
+  .map-route {
+    position: absolute;
+    top: 30%; left: 15%;
+    width: 70%; height: 40%;
+  }
+  
+  .map-home {
+    position: absolute;
+    top: 30%; left: 15%;
+    background: white;
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    z-index: 2;
+  }
+  
+  .map-dog {
+    position: absolute;
+    bottom: 25%; right: 18%;
+    background: #FF6B6B;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 3px 15px rgba(255,107,107,0.5);
+    z-index: 3;
+    animation: float 2s ease-in-out infinite;
+  }
+  @keyframes float { 50% { transform: translateY(-4px); } }
+  
+  .map-dog::before {
+    content: '';
+    position: absolute;
+    width: 60px; height: 60px;
+    border: 3px solid #FF6B6B;
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: ripple 2s infinite;
+  }
+  @keyframes ripple {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  
+  .map-park {
+    position: absolute;
+    bottom: 15%; right: 10%;
+    background: rgba(76,175,80,0.9);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  
+  .map-controls {
+    position: absolute;
+    top: 10px; right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .map-btn {
+    background: white;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  .geofence-label {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(76,175,80,0.95);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  
+  .activity-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-card .icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-card .value { font-size: 16px; font-weight: 800; color: #FF6B6B; }
+  .stat-card .label { font-size: 10px; color: #888; }
+  
+  .sitter-message {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .msg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .msg-time { font-size: 11px; color: #888; margin-left: auto; }
+  .msg-content {
+    display: flex;
+    gap: 10px;
+  }
+  .msg-photo {
+    width: 70px; height: 70px;
+    background: linear-gradient(135deg, #FFD3A5, #FD9D81);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+  .msg-text {
+    flex: 1;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.5;
+    background: #FFF8F5;
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+  
+  /* ========== 화면 4: 산책로 설정 ========== */
+  .route-map {
+    height: 360px;
+    background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  
+  .route-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+  }
+  
+  .waypoint {
+    position: absolute;
+    width: 30px; height: 30px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #FF6B6B;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    z-index: 5;
+    cursor: pointer;
+    border: 3px solid #FF6B6B;
+  }
+  
+  .waypoint.start { background: #4CAF50; color: white; border-color: #4CAF50; }
+  .waypoint.end { background: #FF6B6B; color: white; }
+  
+  .route-info {
+    background: white;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .route-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #F0E5DC;
+  }
+  .summary-item { text-align: center; }
+  .summary-item .label { font-size: 10px; color: #888; }
+  .summary-item .value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #FF6B6B;
+    margin-top: 2px;
+  }
+  
+  .route-options { display: flex; flex-direction: column; gap: 10px; }
+  .option-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .option-item .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .toggle {
+    width: 40px; height: 22px;
+    background: #FFB5A7;
+    border-radius: 11px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .toggle.on { background: #FF6B6B; }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    top: 2px; left: 2px;
+    transition: left 0.3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .toggle.on::after { left: 20px; }
+  
+  .preset-routes { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .preset-card {
+    min-width: 130px;
+    background: white;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+  }
+  .preset-card.active { border-color: #FF6B6B; background: #FFF0EC; }
+  .preset-card .name { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .preset-card .meta { font-size: 10px; color: #888; }
+  
+  /* ========== 예약 화면 ========== */
+  .date-picker {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-bottom: 14px;
+    padding-bottom: 4px;
+  }
+  .date-card {
+    min-width: 56px;
+    padding: 10px 8px;
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+  }
+  .date-card.active {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    color: white;
+    border-color: transparent;
+  }
+  .date-card .day { font-size: 11px; opacity: 0.7; }
+  .date-card .num { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .time-slot {
+    padding: 10px;
+    text-align: center;
+    background: white;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .time-slot.active {
+    background: #FF6B6B;
+    color: white;
+  }
+  .time-slot.disabled {
+    background: #F5F0EC;
+    color: #BBB;
+    cursor: not-allowed;
+  }
+  
+  .price-summary {
+    background: linear-gradient(135deg, #FFF0EC, #FFE5D9);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .price-row.total {
+    border-top: 1px dashed #FFB5A7;
+    padding-top: 8px;
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #FF6B6B;
+  }
+  .discount-badge {
+    background: #4CAF50;
+    color: white;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    font-weight: 700;
+  }
+  
+  /* ========== 시니어 화면 ========== */
+  .senior-screen {
+    font-size: 16px;
+  }
+  .senior-screen .app-header h2 { font-size: 20px; }
+  .senior-request-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .senior-pet-photo {
+    width: 100%; height: 140px;
+    background: linear-gradient(135deg, #FFD3A5, #FD9D81);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+    margin-bottom: 14px;
+  }
+  .senior-info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F5F0EC;
+    font-size: 15px;
+  }
+  .senior-info-row:last-child { border-bottom: none; }
+  .senior-info-row .icon { font-size: 22px; }
+  .senior-info-row .label { color: #888; min-width: 70px; font-size: 14px; }
+  .senior-info-row .value { font-weight: 700; }
+  
+  .senior-ai-msg {
+    background: linear-gradient(135deg, #FFF0EC, #FFE5D9);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #555;
+  }
+  .senior-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+    padding: 16px;
+  }
+  .senior-btn {
+    padding: 18px;
+    border: none;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .senior-btn-reject { background: #F5F0EC; color: #999; }
+  .senior-btn-accept {
+    background: linear-gradient(135deg, #4CAF50, #66BB6A);
+    color: white;
+    box-shadow: 0 4px 14px rgba(76,175,80,0.4);
+  }
+  
+  /* 반응형 */
+  @media (max-width: 800px) {
+    .phone { width: 320px; height: 660px; }
+    body { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-title">
+  <h1>🐾 힐링 펫 파트너스</h1>
+  <p>1인 가구의 반려동물 돌봄 공백을 시니어 케어로 해결하는 MVP</p>
+</div>
+
+<div class="phone-gallery">
+
+  <!-- ========== 화면 1: 홈 ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header">
+        <h2>안녕하세요, 지영님 👋</h2>
+        <div class="icons">🔔</div>
+      </div>
+      <div class="content">
+        <div class="hero-card">
+          <div class="greeting">오늘도 함께해요</div>
+          <div class="pet-name">🐕 초코</div>
+          <div class="status">📍 집에서 대기 중 · 마지막 산책 어제</div>
+        </div>
+        
+        <div class="quick-actions">
+          <div class="action-card" onclick="alert('펫시터 매칭으로 이동')">
+            <span class="emoji">👵</span>
+            <div class="title">펫시터 찾기</div>
+            <div class="desc">AI가 매칭해드려요</div>
+          </div>
+          <div class="action-card">
+            <span class="emoji">🗺️</span>
+            <div class="title">산책로 설정</div>
+            <div class="desc">우리만의 코스</div>
+          </div>
+          <div class="action-card">
+            <span class="emoji">📍</span>
+            <div class="title">실시간 보기</div>
+            <div class="desc">초코는 어디에?</div>
+          </div>
+          <div class="action-card">
+            <span class="emoji">📊</span>
+            <div class="title">주간 리포트</div>
+            <div class="desc">AI 헬스 분석</div>
+          </div>
+        </div>
+        
+        <div class="section-title">
+          🌟 추천 펫시터
+          <span class="more">전체보기 ›</span>
+        </div>
+        
+        <div class="recommended-sitter">
+          <div class="sitter-avatar">👵</div>
+          <div class="sitter-info">
+            <div class="name">박순자 (75세)</div>
+            <div class="meta">⭐ 4.9 · 도보 8분 · 10년 경험</div>
+            <div class="tags">
+              <span class="tag">소형견</span>
+              <span class="tag">10년+</span>
+            </div>
+          </div>
+          <div class="match-score">
+            <div class="num">89</div>
+            <div class="label">매칭</div>
+          </div>
+        </div>
+        
+        <div class="recommended-sitter">
+          <div class="sitter-avatar">👴</div>
+          <div class="sitter-info">
+            <div class="name">이만수 (68세)</div>
+            <div class="meta">⭐ 4.8 · 도보 12분 · 7년 경험</div>
+            <div class="tags">
+              <span class="tag">산책달인</span>
+              <span class="tag">활발견</span>
+            </div>
+          </div>
+          <div class="match-score">
+            <div class="num">85</div>
+            <div class="label">매칭</div>
+          </div>
+        </div>
+        
+        <div class="recommended-sitter">
+          <div class="sitter-avatar">👵</div>
+          <div class="sitter-info">
+            <div class="name">김영희 (72세)</div>
+            <div class="meta">⭐ 4.7 · 도보 5분 · 15년 경험</div>
+            <div class="tags">
+              <span class="tag">소형견 전문</span>
+            </div>
+          </div>
+          <div class="match-score">
+            <div class="num">82</div>
+            <div class="label">매칭</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="icon">🏠</span>홈</div>
+        <div class="nav-item"><span class="icon">🔍</span>매칭</div>
+        <div class="nav-item"><span class="icon">📍</span>실시간</div>
+        <div class="nav-item"><span class="icon">📅</span>예약</div>
+        <div class="nav-item"><span class="icon">👤</span>My</div>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">① 홈 화면</span>
+  </div>
+
+  <!-- ========== 화면 2: AI 매칭 결과 ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header">
+        <button class="back-btn">◀</button>
+        <h2>AI 매칭 분석</h2>
+        <div class="icons">💬</div>
+      </div>
+      <div class="content">
+        <div class="dog-summary">
+          <div class="dog-emoji">🐕</div>
+          <div class="info">
+            <div class="name">초코 × 박순자님</div>
+            <div class="breed">포메라니안 · 3살 · 5kg</div>
+            <div class="schedule">📅 12/15 (금) 14:00 ~ 18:00</div>
+          </div>
+        </div>
+        
+        <div class="score-display">
+          <div class="big-score">89</div>
+          <div class="total">/ 100점</div>
+          <span class="grade">🟢 우수한 매칭</span>
+        </div>
+        
+        <div class="score-breakdown">
+          <div style="font-size: 13px; font-weight: 700; margin-bottom: 12px;">📊 항목별 적합도</div>
+          <div class="score-row">
+            <span class="score-label">체력</span>
+            <div class="score-bar"><div class="score-fill" style="width: 72%"></div></div>
+            <span class="score-value">18/25</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">공간</span>
+            <div class="score-bar"><div class="score-fill" style="width: 100%"></div></div>
+            <span class="score-value">20/20</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">경험</span>
+            <div class="score-bar"><div class="score-fill" style="width: 100%"></div></div>
+            <span class="score-value">20/20</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">안전</span>
+            <div class="score-bar"><div class="score-fill" style="width: 80%"></div></div>
+            <span class="score-value">12/15</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">시간</span>
+            <div class="score-bar"><div class="score-fill" style="width: 100%"></div></div>
+            <span class="score-value">10/10</span>
+          </div>
+          <div class="score-row">
+            <span class="score-label">정서</span>
+            <div class="score-bar"><div class="score-fill" style="width: 90%"></div></div>
+            <span class="score-value">9/10</span>
+          </div>
+        </div>
+        
+        <div class="ai-analysis">
+          <div class="ai-header">
+            🤖 Claude AI 분석
+            <span class="ai-badge">AI</span>
+          </div>
+          <div class="ai-section">
+            <div class="ai-section-title">💡 추천 이유</div>
+            <ul>
+              <li>10년 양육 경험으로 포메의 낯가림을 능숙히 다루심</li>
+              <li>공원이 200m 거리 - 초코 산책에 최적</li>
+              <li>소형견 친화 20평 아파트 환경</li>
+            </ul>
+          </div>
+          <div class="ai-section">
+            <div class="ai-section-title">⚠️ 주의사항</div>
+            <div class="warning-box">
+              초코의 강한 당김 습관 + 어르신 무릎 관절염<br>
+              → 충격흡수 리드줄 <b>무상 지원</b> 받으세요
+            </div>
+          </div>
+          <div class="ai-section">
+            <div class="ai-section-title">🎯 돌봄 팁</div>
+            <ul>
+              <li>미끄럼 방지 매트 활용 권장</li>
+              <li>첫 만남 15분 적응 시간 확보</li>
+              <li>오전 시원할 때 산책 추천</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary">💬 채팅</button>
+        <button class="btn btn-primary">📅 예약하기</button>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">② AI 매칭 결과</span>
+  </div>
+
+  <!-- ========== 화면 3: 예약 ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header">
+        <button class="back-btn">◀</button>
+        <h2>돌봄 예약</h2>
+        <div class="icons"></div>
+      </div>
+      <div class="content">
+        <div class="recommended-sitter" style="margin-bottom: 14px;">
+          <div class="sitter-avatar">👵</div>
+          <div class="sitter-info">
+            <div class="name">박순자 펫시터</div>
+            <div class="meta">⭐ 4.9 · 매칭 89점</div>
+          </div>
+        </div>
+        
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">📅 날짜 선택</div>
+        <div class="date-picker">
+          <div class="date-card"><div class="day">월</div><div class="num">11</div></div>
+          <div class="date-card"><div class="day">화</div><div class="num">12</div></div>
+          <div class="date-card"><div class="day">수</div><div class="num">13</div></div>
+          <div class="date-card"><div class="day">목</div><div class="num">14</div></div>
+          <div class="date-card active"><div class="day">금</div><div class="num">15</div></div>
+          <div class="date-card"><div class="day">토</div><div class="num">16</div></div>
+          <div class="date-card"><div class="day">일</div><div class="num">17</div></div>
+        </div>
+        
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">⏰ 시간 선택 (4시간)</div>
+        <div class="time-grid">
+          <div class="time-slot disabled">09:00</div>
+          <div class="time-slot disabled">10:00</div>
+          <div class="time-slot disabled">11:00</div>
+          <div class="time-slot">12:00</div>
+          <div class="time-slot">13:00</div>
+          <div class="time-slot active">14:00</div>
+          <div class="time-slot active">15:00</div>
+          <div class="time-slot active">16:00</div>
+          <div class="time-slot active">17:00</div>
+        </div>
+        
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">📝 추가 요청사항</div>
+        <div style="background: white; border-radius: 12px; padding: 12px; font-size: 12px; color: #888; margin-bottom: 14px;">
+          "산책로는 미리 설정해두었어요. 간식은 가방에 있습니다 😊"
+        </div>
+        
+        <div class="price-summary">
+          <div class="price-row">
+            <span>기본 활동비 (4시간)</span>
+            <span>60,000원</span>
+          </div>
+          <div class="price-row">
+            <span>지자체 보조금 <span class="discount-badge">B2G 60%</span></span>
+            <span style="color: #4CAF50;">-36,000원</span>
+          </div>
+          <div class="price-row">
+            <span>플랫폼 수수료 (20%)</span>
+            <span>8,000원</span>
+          </div>
+          <div class="price-row total">
+            <span>총 결제금액</span>
+            <span>32,000원</span>
+          </div>
+        </div>
+        
+        <div style="background: #E8F5E9; padding: 10px; border-radius: 10px; font-size: 11px; color: #2E7D32; text-align: center; margin-bottom: 10px;">
+          ✨ 기존 펫시팅 시장가 대비 <b>53% 저렴</b>해요!
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" style="flex:2;">💳 32,000원 결제하기</button>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">③ 예약 & 결제</span>
+  </div>
+
+  <!-- ========== 화면 4: 산책로 설정 ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header">
+        <button class="back-btn">◀</button>
+        <h2>산책로 설정</h2>
+        <div class="icons">💾</div>
+      </div>
+      <div class="content">
+        <div style="font-size: 12px; color: #888; margin-bottom: 10px; line-height: 1.5;">
+          📍 지도를 탭하여 경유지를 추가하세요. 펫시터가 이 경로로 안전하게 산책시켜 드립니다.
+        </div>
+        
+        <div class="route-map">
+          <div class="map-grid"></div>
+          <svg class="route-svg" viewBox="0 0 360 360" preserveAspectRatio="none">
+            <path d="M 60 80 Q 120 60, 180 110 T 280 200 Q 250 280, 150 300 L 80 250" 
+                  stroke="#FF6B6B" stroke-width="4" fill="none" stroke-dasharray="8,5" 
+                  stroke-linecap="round"/>
+          </svg>
+          
+          <div class="waypoint start" style="top: 18%; left: 14%;">출발</div>
+          <div class="waypoint" style="top: 27%; left: 47%;">1</div>
+          <div class="waypoint" style="top: 53%; left: 75%;">2</div>
+          <div class="waypoint" style="top: 80%; left: 38%;">3</div>
+          <div class="waypoint end" style="top: 68%; left: 20%;">도착</div>
+          
+          <div class="geofence-label">
+            <span>🛡️</span> 안전구역 1.5km
+          </div>
+          <div class="map-controls">
+            <button class="map-btn">➕</button>
+            <button class="map-btn">➖</button>
+            <button class="map-btn">📍</button>
+          </div>
+        </div>
+        
+        <div class="route-info">
+          <div class="route-summary">
+            <div class="summary-item">
+              <div class="label">거리</div>
+              <div class="value">1.2km</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">예상 시간</div>
+              <div class="value">35분</div>
+            </div>
+            <div class="summary-item">
+              <div class="label">난이도</div>
+              <div class="value">쉬움</div>
+            </div>
+          </div>
+          
+          <div class="route-options">
+            <div class="option-item">
+              <div class="label">🌳 공원 경유</div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="option-item">
+              <div class="label">🚗 큰 도로 회피</div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="option-item">
+              <div class="label">💧 물 마시는 곳 포함</div>
+              <div class="toggle on"></div>
+            </div>
+            <div class="option-item">
+              <div class="label">⛰️ 언덕길 회피</div>
+              <div class="toggle"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">⚡ 저장된 코스</div>
+        <div class="preset-routes">
+          <div class="preset-card active">
+            <div class="name">⭐ 공원 산책</div>
+            <div class="meta">1.2km · 35분</div>
+          </div>
+          <div class="preset-card">
+            <div class="name">🌅 아침 짧은 코스</div>
+            <div class="meta">0.6km · 15분</div>
+          </div>
+          <div class="preset-card">
+            <div class="name">🏃 활동량 많은날</div>
+            <div class="meta">2.5km · 60분</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary">🔄 초기화</button>
+        <button class="btn btn-primary">✅ 저장하기</button>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">④ 산책로 설정 (소비자)</span>
+  </div>
+
+  <!-- ========== 화면 5: 실시간 모니터링 ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header">
+        <button class="back-btn">◀</button>
+        <h2>실시간 돌봄 현황</h2>
+        <div class="icons"><span class="live-badge"><span class="live-dot"></span>LIVE</span></div>
+      </div>
+      <div class="content">
+        <div class="map-container">
+          <div class="map-grid"></div>
+          <svg class="route-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
+            <path d="M 70 80 Q 130 50, 200 100 T 280 160" 
+                  stroke="#4CAF50" stroke-width="3" fill="none" stroke-dasharray="6,4"/>
+          </svg>
+          
+          <div class="geofence-label">
+            <span>🛡️</span> 안전구역 내 · 정상
+          </div>
+          
+          <div class="map-home">🏠</div>
+          <div class="map-dog">🐕</div>
+          <div class="map-park">🌳 관악구민공원</div>
+          
+          <div class="map-controls">
+            <button class="map-btn">➕</button>
+            <button class="map-btn">➖</button>
+          </div>
+        </div>
+        
+        <div style="background: white; border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+          <div style="font-size: 22px;">📍</div>
+          <div style="flex:1;">
+            <div style="font-size: 11px; color: #888;">현재 위치</div>
+            <div style="font-size: 13px; font-weight: 700;">관악구민공원 산책로 · 집에서 320m</div>
+          </div>
+        </div>
+        
+        <div class="activity-stats">
+          <div class="stat-card">
+            <div class="icon">🚶</div>
+            <div class="value">1.2km</div>
+            <div class="label">산책 거리</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">⏱️</div>
+            <div class="value">38분</div>
+            <div class="label">활동 시간</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">🔥</div>
+            <div class="value">87</div>
+            <div class="label">kcal</div>
+          </div>
+        </div>
+        
+        <div class="sitter-message">
+          <div class="msg-header">
+            <div class="sitter-avatar" style="width:38px; height:38px; font-size:20px;">👵</div>
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">박순자 펫시터</div>
+              <div style="font-size: 10px; color: #4CAF50;">● 돌봄 중</div>
+            </div>
+            <span class="msg-time">14:32</span>
+          </div>
+          <div class="msg-content">
+            <div class="msg-photo">🐕</div>
+            <div class="msg-text">초코 너무 잘 걸어요~ 공원에서 다른 강아지 친구도 만났어요 😊</div>
+          </div>
+        </div>
+        
+        <div style="background: #FFF8E1; padding: 12px; border-radius: 12px; font-size: 11px; color: #856404; display: flex; gap: 8px; align-items: center;">
+          <span style="font-size: 18px;">💡</span>
+          <div>실시간 위치는 RFID + GPS Geo-fencing 기술로 추적됩니다</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary">💬 채팅</button>
+        <button class="btn btn-primary" style="background: linear-gradient(135deg, #FF3B3B, #FF6B6B);">🚨 긴급호출</button>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">⑤ 실시간 돌봄 모니터링</span>
+  </div>
+
+  <!-- ========== 화면 6: 시니어용 (펫시터) ========== -->
+  <div class="phone-wrap">
+  <div class="phone">
+    <div class="screen senior-screen">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>📶 🔋</span>
+      </div>
+      <div class="app-header" style="background: linear-gradient(135deg, #4CAF50, #66BB6A); color: white;">
+        <h2 style="color: white;">💌 새 돌봄 요청</h2>
+        <div class="icons">🔊</div>
+      </div>
+      <div class="content" style="background: #F5F9F5;">
+        <div class="senior-request-card">
+          <div class="senior-pet-photo">🐕</div>
+          
+          <div class="senior-info-row">
+            <span class="icon">🐶</span>
+            <span class="label">반려견</span>
+            <span class="value">초코 (3살)</span>
+          </div>
+          <div class="senior-info-row">
+            <span class="icon">👤</span>
+            <span class="label">보호자</span>
+            <span class="value">김지영님</span>
+          </div>
+          <div class="senior-info-row">
+            <span class="icon">📅</span>
+            <span class="label">날짜</span>
+            <span class="value">12월 15일 (금)</span>
+          </div>
+          <div class="senior-info-row">
+            <span class="icon">⏰</span>
+            <span class="label">시간</span>
+            <span class="value">오후 2시 ~ 6시</span>
+          </div>
+          <div class="senior-info-row">
+            <span class="icon">📍</span>
+            <span class="label">거리</span>
+            <span class="value">도보 8분</span>
+          </div>
+          <div class="senior-info-row">
+            <span class="icon">💰</span>
+            <span class="label">활동비</span>
+            <span class="value" style="color: #4CAF50; font-size: 18px;">32,000원</span>
+          </div>
+        </div>
+        
+        <div class="senior-ai-msg">
+          <div style="font-weight: 700; margin-bottom: 8px; color: #FF6B6B;">🤖 AI가 알려드려요</div>
+          박순자님의 풍부한 경험과 초코의 활동량이<br>
+          잘 맞습니다! 산책로도 미리 설정되어 있어<br>
+          편하게 돌봐주시면 됩니다 😊
+        </div>
+        
+        <div style="background: white; border-radius: 16px; padding: 16px;">
+          <div style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">📝 보호자 메시지</div>
+          <div style="font-size: 14px; line-height: 1.6; color: #555;">
+            "초코가 활발해요. 공원 산책 부탁드려요.<br>
+            간식은 가방에 챙겨두었어요 🙏"
+          </div>
+        </div>
+      </div>
+      <div class="senior-btn-row">
+        <button class="senior-btn senior-btn-reject">거절</button>
+        <button class="senior-btn senior-btn-accept">✅ 수락하기</button>
+      </div>
+    </div>
+  </div>
+  <span class="screen-label">⑥ 펫시터(시니어) 화면</span>
+  </div>
+
+</div>
+
+<div style="text-align: center; color: white; margin-top: 40px; padding: 20px; font-size: 13px; opacity: 0.9;">
+  <p style="margin-bottom: 8px;">💡 <b>MVP 핵심 기능</b></p>
+  <p>AI 매칭 알고리즘 · 실시간 GPS 트래킹 · Geo-fencing 안전구역 · 시니어 친화 UI · B2G 바우처 자동 적용</p>
+  <p style="margin-top: 12px; font-size: 11px; opacity: 0.7;">© 2025 힐링 펫 파트너스 · MIT 24단계 창업프로그램 기반 설계</p>
+</div>
+
+<script>
+  // 인터랙션: 토글
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.addEventListener('click', () => t.classList.toggle('on'));
+  });
+  
+  // 날짜/시간 선택
+  document.querySelectorAll('.date-card').forEach(d => {
+    d.addEventListener('click', () => {
+      document.querySelectorAll('.date-card').forEach(x => x.classList.remove('active'));
+      d.classList.add('active');
+    });
+  });
+  
+  document.querySelectorAll('.time-slot:not(.disabled)').forEach(t => {
+    t.addEventListener('click', () => t.classList.toggle('active'));
+  });
+  
+  // 프리셋 코스
+  document.querySelectorAll('.preset-card').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.preset-card').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+    });
+  });
+  
+  // 점수바 애니메이션
+  setTimeout(() => {
+    document.querySelectorAll('.score-fill').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => bar.style.width = w, 100);
+    });
+  }, 500);
+</script>
+
+</body>
+</html>

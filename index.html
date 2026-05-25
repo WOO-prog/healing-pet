@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>힐링 펫 파트너스</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: -apple-system, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.phone {
+    width: 100%;
+    max-width: 420px;
+    height: 90vh;
+    max-height: 880px;
+    background: white;
+    border-radius: 40px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 상단 상태바 */
+.status-bar {
+    background: white;
+    padding: 12px 24px 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+/* 헤더 */
+.header {
+    padding: 16px 24px;
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+}
+
+.header-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.header-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f0f4ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* 콘텐츠 영역 */
+.content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 100px;
+    background: #fafbfc;
+}
+
+.content::-webkit-scrollbar { width: 0; }
+
+/* 화면 전환 */
+.screen { display: none; animation: fadeIn 0.4s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 인트로 */
+.intro-hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 24px;
+    margin-bottom: 20px;
+}
+
+.intro-hero .emoji {
+    font-size: 60px;
+    margin-bottom: 12px;
+}
+
+.intro-hero h1 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.intro-hero p {
+    font-size: 14px;
+    opacity: 0.95;
+    line-height: 1.5;
+}
+
+/* 카드 */
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-subtitle {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 12px;
+}
+
+/* 입력 필드 */
+.input-group {
+    margin-bottom: 14px;
+}
+
+.input-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a4a4a;
+    margin-bottom: 6px;
+}
+
+.input-field, .select-field {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e8eaf0;
+    border-radius: 12px;
+    font-size: 14px;
+    background: #fafbfc;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.input-field:focus, .select-field:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* 칩 선택 */
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    padding: 8px 14px;
+    border: 1.5px solid #e8eaf0;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.chip.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+}
+
+/* 버튼 */
+.btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+    transition: transform 0.1s;
+    font-family: inherit;
+}
+
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-secondary {
+    width: 100%;
+    padding: 14px;
+    background: white;
+    color: #667eea;
+    border: 1.5px solid #667eea;
+    border-radius: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    font-family: inherit;
+}
+
+/* API 키 입력 */
+.api-key-box {
+    background: #fff8e1;
+    border: 1.5px solid #ffd54f;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.api-key-box .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f57c00;
+    margin-bottom: 6px;
+}
+
+.api-key-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    font-size: 12px;
+    background: white;
+}
+
+/* 로딩 */
+.loading {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #f0f0f0;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4a4a4a;
+    margin-bottom: 6px;
+}
+
+.loading-subtext {
+    font-size: 13px;
+    color: #888;
+}
+
+/* 매칭 결과 */
+.score-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 24px;
+    padding: 30px 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.score-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -50%;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+}
+
+.score-grade {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.score-number {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.score-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.score-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 12px;
+    backdrop-filter: blur(10px);
+}
+
+/* 점수 항목 */
+.score-item {
+    margin-bottom: 14px;
+}
+
+.score-item-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.score-item-name {
+    color: #4a4a4a;
+    font-weight: 600;
+}
+
+.score-item-value {
+    color: #667eea;
+    font-weight: 700;
+}
+
+.score-bar {
+    height: 8px;
+    background: #f0f2f8;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.score-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+/* AI 분석 */
+.ai-analysis {
+    background: linear-gradient(135deg, #f6f8ff 0%, #f3f0ff 100%);
+    border-radius: 16px;
+    padding: 18px;
+    border-left: 4px solid #667eea;
+}
+
+.ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 12px;
+}
+
+.ai-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #333;
+    white-space: pre-wrap;
+}
+
+/* 페르소나 카드 */
+.persona-card {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    background: #fafbfc;
+    border-radius: 14px;
+    margin-bottom: 12px;
+}
+
+.persona-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd89b, #19547b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.persona-info { flex: 1; }
+.persona-name { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+.persona-detail { font-size: 12px; color: #888; margin-top: 2px; }
+.persona-meta { font-size: 12px; color: #555; margin-top: 4px; }
+
+/* 액션 버튼 */
+.action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.action-btn {
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+}
+
+.action-btn.outline {
+    background: white;
+    border: 1.5px solid #e0e4ed;
+    color: #4a4a4a;
+}
+
+.action-btn.solid {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+/* 하단 네비 */
+.bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #f0f0f0;
+    padding: 12px 0 20px;
+    display: flex;
+    justify-content: space-around;
+    z-index: 100;
+}
+
+.nav-item {
+    flex: 1;
+    text-align: center;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.nav-icon {
+    font-size: 22px;
+    margin-bottom: 2px;
+}
+
+.nav-label {
+    font-size: 10px;
+    color: #888;
+    font-weight: 600;
+}
+
+.nav-item.active .nav-label { color: #667eea; }
+
+/* 알림 */
+.toast {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a1a;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.toast.show { opacity: 1; }
+
+/* 추천 페르소나 빠른 선택 */
+.quick-persona {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.quick-persona::-webkit-scrollbar { height: 0; }
+
+.quick-persona-btn {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    background: white;
+    border: 1.5px solid #e8eaf0;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+}
+
+.quick-persona-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.warnings-box {
+    background: #fff3e0;
+    border-left: 4px solid #ff9800;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+}
+
+.warnings-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e65100;
+    margin-bottom: 8px;
+}
+
+.warnings-list {
+    font-size: 13px;
+    color: #5d4037;
+    line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+    <div class="status-bar">
+        <span>9:41</span>
+        <span>●●● 🔋</span>
+    </div>
+
+    <!-- 메인 콘텐츠 -->
+    <div class="content">
+        
+        <!-- 화면 1: 입력 폼 -->
+        <div class="screen active" id="screen-input">
+            <div class="intro-hero">
+                <div class="emoji">🐾</div>
+                <h1>힐링 펫 파트너스</h1>
+                <p>1인 가구와 시니어를 잇는<br>AI 기반 펫시터 매칭 서비스</p>
+            </div>
+
+            <!-- API 키 -->
+            <div class="api-key-box">
+                <div class="label">🔑 Claude API Key (MVP 데모)</div>
+                <input type="password" id="apiKey" placeholder="sk-ant-... (없으면 시뮬레이션 모드)">
+            </div>
+
+            <!-- 빠른 선택 -->
+            <div class="card-subtitle">⚡ 빠른 시작</div>
+            <div class="quick-persona">
+                <button class="quick-persona-btn" onclick="loadPersona(1)">📱 김지영 + 초코</button>
+                <button class="quick-persona-btn" onclick="loadPersona(2)">🏠 박성훈 + 보리</button>
+                <button class="quick-persona-btn" onclick="loadPersona(3)">✏️ 직접 입력</button>
+            </div>
+
+            <!-- 반려견 정보 -->
+            <div class="card">
+                <div class="card-title">🐕 반려견 정보</div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">이름</label>
+                        <input type="text" class="input-field" id="dogName" placeholder="초코">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">나이</label>
+                        <input type="number" class="input-field" id="dogAge" placeholder="3">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">견종</label>
+                    <input type="text" class="input-field" id="dogBreed" placeholder="포메라니안">
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">크기</label>
+                    <div class="chip-group" data-group="dogSize">
+                        <div class="chip" data-value="소형">🐕 소형</div>
+                        <div class="chip" data-value="중형">🐕 중형</div>
+                        <div class="chip" data-value="대형">🐕 대형</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">활동량</label>
+                    <div class="chip-group" data-group="dogActivity">
+                        <div class="chip" data-value="낮음">😴 낮음</div>
+                        <div class="chip" data-value="보통">🚶 보통</div>
+                        <div class="chip" data-value="높음">🏃 높음</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">성격 (복수 선택)</label>
+                    <div class="chip-group multi" data-group="dogTemperament">
+                        <div class="chip" data-value="활발함">활발함</div>
+                        <div class="chip" data-value="온순함">온순함</div>
+                        <div class="chip" data-value="낯가림">낯가림</div>
+                        <div class="chip" data-value="사교적">사교적</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">건강/특이사항</label>
+                    <input type="text" class="input-field" id="dogSpecial" placeholder="예: 슬개골 탈구, 산책 시 리드줄 강하게 당김">
+                </div>
+            </div>
+
+            <!-- 시니어 정보 -->
+            <div class="card">
+                <div class="card-title">👵 시니어 펫시터 정보</div>
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">성함</label>
+                        <input type="text" class="input-field" id="seniorName" placeholder="박순자">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">연세</label>
+                        <input type="number" class="input-field" id="seniorAge" placeholder="75">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">거동 능력</label>
+                    <div class="chip-group" data-group="seniorMobility">
+                        <div class="chip" data-value="제한적">🦯 제한적</div>
+                        <div class="chip" data-value="보통">🚶 보통</div>
+                        <div class="chip" data-value="활동적">🏃 활동적</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">건강 상태 (예: 고혈압, 무릎 관절염)</label>
+                    <input type="text" class="input-field" id="seniorHealth" placeholder="고혈압, 무릎 관절염 경증">
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label class="input-label">거주 평수</label>
+                        <input type="number" class="input-field" id="homeSize" placeholder="20">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">공원 거리(m)</label>
+                        <input type="number" class="input-field" id="parkDist" placeholder="200">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">반려견 양육 경험 (년)</label>
+                    <input type="number" class="input-field" id="experience" placeholder="10">
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="runMatching()">🤖 AI 매칭 분석 시작</button>
+        </div>
+
+        <!-- 화면 2: 로딩 -->
+        <div class="screen" id="screen-loading">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">AI가 매칭을 분석하고 있어요</div>
+                <div class="loading-subtext">잠시만 기다려주세요...</div>
+            </div>
+        </div>
+
+        <!-- 화면 3: 결과 -->
+        <div class="screen" id="screen-result">
+            <div class="score-hero">
+                <div class="score-grade">매칭 적합도</div>
+                <div class="score-number" id="totalScore">89</div>
+                <div class="score-label">/ 100점</div>
+                <div class="score-badge" id="grade">🟢 우수한 매칭</div>
+            </div>
+
+            <!-- 페르소나 -->
+            <div class="card">
+                <div class="card-title">👥 매칭 페어</div>
+                <div class="persona-card">
+                    <div class="persona-avatar" style="background: linear-gradient(135deg, #ffd89b, #f8a5c2);">🐕</div>
+                    <div class="persona-info">
+                        <div class="persona-name" id="resultDogName">초코</div>
+                        <div class="persona-detail" id="resultDogDetail">포메라니안 · 3살 · 소형</div>
+                        <div class="persona-meta" id="resultDogMeta">활동량 높음</div>
+                    </div>
+                </div>
+                <div class="persona-card">
+                    <div class="persona-avatar" style="background: linear-gradient(135deg, #c2e9fb, #a1c4fd);">👵</div>
+                    <div class="persona-info">
+                        <div class="persona-name" id="resultSeniorName">박순자 님</div>
+                        <div class="persona-detail" id="resultSeniorDetail">75세 · 양육경력 10년</div>
+                        <div class="persona-meta" id="resultSeniorMeta">공원 200m · 20평 아파트</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 점수 분석 -->
+            <div class="card">
+                <div class="card-title">📊 항목별 적합도</div>
+                <div id="scoreBreakdown"></div>
+            </div>
+
+            <!-- AI 분석 -->
+            <div class="card">
+                <div class="card-title">🤖 Claude AI 매칭 분석</div>
+                <div class="ai-analysis">
+                    <span class="ai-badge">✨ AI 생성</span>
+                    <div class="ai-content" id="aiContent">분석 중...</div>
+                </div>
+
+                <div class="warnings-box" id="warningsBox" style="display:none;">
+                    <div class="warnings-title">⚠️ 안전 주의사항</div>
+                    <div class="warnings-list" id="warningsList"></div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="action-btn outline" onclick="showScreen('screen-input')">🔄 다시</button>
+                <button class="action-btn solid" onclick="showToast('예약이 접수되었어요! 📅')">📅 예약하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 네비 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('screen-input')">
+            <div class="nav-icon">🔍</div>
+            <div class="nav-label">매칭</div>
+        </div>
+        <div class="nav-item" onclick="showToast('예약 내역 (준비중)')">
+            <div class="nav-icon">📅</div>
+            <div class="nav-label">예약</div>
+        </div>
+        <div class="nav-item" onclick="showToast('실시간 트래킹 (준비중)')">
+            <div class="nav-icon">📍</div>
+            <div class="nav-label">트래킹</div>
+        </div>
+        <div class="nav-item" onclick="showToast('마이페이지 (준비중)')">
+            <div class="nav-icon">👤</div>
+            <div class="nav-label">마이</div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 칩 선택 로직 ============
+document.querySelectorAll('.chip-group').forEach(group => {
+    group.addEventListener('click', e => {
+        if (!e.target.classList.contains('chip')) return;
+        if (group.classList.contains('multi')) {
+            e.target.classList.toggle('active');
+        } else {
+            group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            e.target.classList.add('active');
+        }
+    });
+});
+
+// ============ 페르소나 빠른 로드 ============
+const personas = {
+    1: {
+        dog: { name: '초코', age: 3, breed: '포메라니안', size: '소형', activity: '높음', 
+               temperament: ['활발함', '낯가림'], special: '슬개골 탈구 경증, 산책 시 리드줄 강하게 당김' },
+        senior: { name: '박순자', age: 75, mobility: '보통', health: '고혈압, 무릎 관절염 경증',
+                  homeSize: 20, parkDist: 200, experience: 10 }
+    },
+    2: {
+        dog: { name: '보리', age: 5, breed: '리트리버', size: '대형', activity: '보통',
+               temperament: ['온순함', '사교적'], special: '특이사항 없음' },
+        senior: { name: '이만수', age: 68, mobility: '활동적', health: '건강 양호',
+                  homeSize: 30, parkDist: 100, experience: 7 }
+    }
+};
+
+function loadPersona(num) {
+    if (num === 3) { clearForm(); return; }
+    const p = personas[num];
+    document.getElementById('dogName').value = p.dog.name;
+    document.getElementById('dogAge').value = p.dog.age;
+    document.getElementById('dogBreed').value = p.dog.breed;
+    document.getElementById('dogSpecial').value = p.dog.special;
+    setChip('dogSize', p.dog.size);
+    setChip('dogActivity', p.dog.activity);
+    setChipsMulti('dogTemperament', p.dog.temperament);
+
+    document.getElementById('seniorName').value = p.senior.name;
+    document.getElementById('seniorAge').value = p.senior.age;
+    document.getElementById('seniorHealth').value = p.senior.health;
+    document.getElementById('homeSize').value = p.senior.homeSize;
+    document.getElementById('parkDist').value = p.senior.parkDist;
+    document.getElementById('experience').value = p.senior.experience;
+    setChip('seniorMobility', p.senior.mobility);
+    
+    showToast(`✅ ${p.dog.name} + ${p.senior.name}님 페르소나 로드됨`);
+}
+
+function setChip(group, value) {
+    const g = document.querySelector(`[data-group="${group}"]`);
+    g.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.value === value);
+    });
+}
+
+function setChipsMulti(group, values) {
+    const g = document.querySelector(`[data-group="${group}"]`);
+    g.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', values.includes(c.dataset.value));
+    });
+}
+
+function getChip(group) {
+    const active = document.querySelector(`[data-group="${group}"] .chip.active`);
+    return active ? active.dataset.value : null;
+}
+
+function getChipsMulti(group) {
+    return [...document.querySelectorAll(`[data-group="${group}"] .chip.active`)].map(c => c.dataset.value);
+}
+
+function clearForm() {
+    document.querySelectorAll('.input-field').forEach(i => i.value = '');
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+}
+
+// ============ 매칭 엔진 (Python 로직 JS 포팅) ============
+class MatchingEngine {
+    constructor() {
+        this.weights = { physical: 25, spatial: 20, experience: 20, safety: 15, schedule: 10, emotional: 10 };
+    }
+
+    calculate(dog, senior) {
+        const scores = {
+            physical: this.physicalScore(dog, senior),
+            spatial: this.spatialScore(dog, senior),
+            experience: this.experienceScore(dog, senior),
+            safety: this.safetyScore(dog, senior),
+            schedule: this.weights.schedule,
+            emotional: this.emotionalScore(dog, senior)
+        };
+        const total = Object.values(scores).reduce((a,b) => a+b, 0);
+        return {
+            total, scores,
+            grade: this.getGrade(total),
+            warnings: this.getWarnings(dog, senior, scores)
+        };
+    }
+
+    physicalScore(dog, senior) {
+        const matrix = {
+            '낮음_제한적': 1.0, '낮음_보통': 1.0, '낮음_활동적': 0.9,
+            '보통_제한적': 0.5, '보통_보통': 1.0, '보통_활동적': 1.0,
+            '높음_제한적': 0.2, '높음_보통': 0.7, '높음_활동적': 1.0
+        };
+        const ratio = matrix[`${dog.activity}_${senior.mobility}`] || 0.5;
+        return Math.round(this.weights.physical * ratio);
+    }
+
+    spatialScore(dog, senior) {
+        let s = 0;
+        if (dog.size === '소형') s += 10;
+        else if (dog.size === '중형') s += senior.homeSize >= 15 ? 8 : 5;
+        else s += senior.homeSize >= 25 ? 6 : 3;
+
+        if (senior.parkDist <= 300) s += 10;
+        else if (senior.parkDist <= 800) s += 7;
+        else if (senior.parkDist <= 1500) s += 4;
+        else s += 1;
+        return Math.min(s, 20);
+    }
+
+    experienceScore(dog, senior) {
+        const y = senior.experience;
+        let base = y >= 10 ? 20 : y >= 5 ? 16 : y >= 1 ? 12 : 6;
+        return base;
+    }
+
+    safetyScore(dog, senior) {
+        let s = 15;
+        const joint = /관절|무릎|허리/.test(senior.health);
+        if (joint) {
+            if (dog.size === '대형') s -= 8;
+            if (/당김/.test(dog.special)) s -= 3;
+        }
+        if (senior.age >= 80 && dog.activity === '높음') s -= 4;
+        return Math.max(s, 0);
+    }
+
+    emotionalScore(dog, senior) {
+        let base = 7;
+        if (senior.experience >= 5) base += 2;
+        if (dog.temperament.includes('낯가림') && senior.experience < 2) base -= 3;
+        return Math.max(Math.min(base, 10), 0);
+    }
+
+    getGrade(total) {
+        if (total >= 85) return { text: '🟢 우수한 매칭', color: '#10b981' };
+        if (total >= 70) return { text: '🟡 양호한 매칭', color: '#f59e0b' };
+        if (total >= 55) return { text: '🟠 보통 매칭', color: '#f97316' };
+        return { text: '🔴 매칭 부적합', color: '#ef4444' };
+    }
+
+    getWarnings(dog, senior, scores) {
+        const w = [];
+        if (scores.physical < 15) w.push('체력 부담 가능 - 산책 시간 30분 이내 권장');
+        if (scores.safety < 10) w.push('안전 주의 - 충격흡수 리드줄/하네스 무상 지원');
+        if (scores.spatial < 12) w.push('공간 제약 - 실내 놀이 위주 권장');
+        return w;
+    }
+}
+
+// ============ Claude API 호출 ============
+async function callClaude(dog, senior, result, apiKey) {
+    const systemPrompt = `당신은 '힐링 펫 파트너스'의 AI 매칭 전문가입니다.
+반려견과 시니어 펫시터의 정보를 분석해 따뜻하고 구체적으로 매칭 이유를 설명합니다.
+
+[출력 형식 - 반드시 준수]
+💡 추천 이유
+1. (구체적 강점)
+2. (구체적 강점)
+3. (구체적 강점)
+
+🎯 보호자께 드리는 돌봄 팁
+- (3가지 실용 조언을 자연스러운 문장으로)
+
+[원칙]
+- 안전 최우선
+- '이웃 간 돌봄'의 정서적 어조
+- 200~300자 내외로 간결하게`;
+
+    const userMessage = `[반려견] ${dog.name} (${dog.breed}, ${dog.size}, ${dog.age}살, 활동량 ${dog.activity}, 성격: ${dog.temperament.join('/')}, 특이사항: ${dog.special})
+
+[시니어] ${senior.name} (${senior.age}세, 거동 ${senior.mobility}, 건강: ${senior.health}, 거주: ${senior.homeSize}평, 공원 ${senior.parkDist}m, 양육경험 ${senior.experience}년)
+
+[매칭 점수] ${result.total}/100 (${result.grade.text})
+체력 ${result.scores.physical}/25, 공간 ${result.scores.spatial}/20, 경험 ${result.scores.experience}/20, 안전 ${result.scores.safety}/15
+
+위 정보로 매칭 분석 리포트를 작성해주세요.`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+            model: 'claude-sonnet-4-5',
+            max_tokens: 1024,
+            system: systemPrompt,
+            messages: [{ role: 'user', content: userMessage }]
+        })
+    });
+
+    if (!response.ok) {
+        const err = await response.text();
+        throw new Error(`API 오류: ${err}`);
+    }
+    const data = await response.json();
+    return data.content[0].text;
+}
+
+// ============ 시뮬레이션 응답 (API 키 없을 때) ============
+function simulateClaudeResponse(dog, senior, result) {
+    return `💡 추천 이유
+1. ${senior.name} 어르신은 ${senior.experience}년의 풍부한 양육 경험으로 ${dog.breed} 특유의 성격을 능숙하게 다루실 수 있어요.
+2. 거주지에서 공원이 ${senior.parkDist}m 거리에 있어 ${dog.name}의 산책 환경으로 더할 나위 없이 좋아요.
+3. ${dog.size} 견종에게 ${senior.homeSize}평의 ${senior.homeSize >= 20 ? '넉넉한' : '아늑한'} 공간이 안정감을 줄 거예요.
+
+🎯 보호자께 드리는 돌봄 팁
+${dog.temperament.includes('낯가림') ? '- 초코의 낯가림을 고려해 첫 만남은 15분 적응 시간을 권장드려요.\n' : ''}- 미끄럼 방지 매트를 활용하시면 ${dog.name}의 관절 건강에 좋아요.
+- 산책은 시원한 오전 시간대를 추천드립니다.
+- 어르신과의 신뢰 관계가 쌓이면 ${dog.name}이 더욱 행복해할 거예요. 💕`;
+}
+
+// ============ 메인 실행 ============
+async function runMatching() {
+    // 입력값 수집
+    const dog = {
+        name: document.getElementById('dogName').value || '강아지',
+        age: +document.getElementById('dogAge').value || 3,
+        breed: document.getElementById('dogBreed').value || '믹스견',
+        size: getChip('dogSize') || '소형',
+        activity: getChip('dogActivity') || '보통',
+        temperament: getChipsMulti('dogTemperament'),
+        special: document.getElementById('dogSpecial').value || '없음'
+    };
+    const senior = {
+        name: document.getElementById('seniorName').value || '시니어',
+        age: +document.getElementById('seniorAge').value || 70,
+        mobility: getChip('seniorMobility') || '보통',
+        health: document.getElementById('seniorHealth').value || '양호',
+        homeSize: +document.getElementById('homeSize').value || 20,
+        parkDist: +document.getElementById('parkDist').value || 500,
+        experience: +document.getElementById('experience').value || 5
+    };
+
+    // 필수값 체크
+    if (!dog.size || !dog.activity || !senior.mobility) {
+        showToast('⚠️ 크기/활동량/거동능력을 선택해주세요');
+        return;
+    }
+
+    showScreen('screen-loading');
+
+    // 점수 계산
+    const engine = new MatchingEngine();
+    const result = engine.calculate(dog, senior);
+
+    // Claude API 호출 (있으면)
+    const apiKey = document.getElementById('apiKey').value.trim();
+    let aiText ='';
+    
+    try {
+        if (apiKey) {
+            aiText = await callClaude(dog, senior, result, apiKey);
+        } else {
+            await new Promise(r => setTimeout(r, 1500)); // 로딩 연출
+            aiText = simulateClaudeResponse(dog, senior, result);
+        }
+    } catch (e) {
+        aiText = '⚠️ API 호출 실패. 시뮬레이션으로 대체합니다.\n\n' + simulateClaudeResponse(dog, senior, result);
+    }
+
+    // 결과 렌더링
+    renderResult(dog, senior, result, aiText);
+    showScreen('screen-result');
+}
+
+// ============ 결과 렌더링 ============
+function renderResult(dog, senior, result, aiText) {
+    document.getElementById('totalScore').textContent = result.total;
+    const gradeEl = document.getElementById('grade');
+    gradeEl.textContent = result.grade.text;
+
+    document.getElementById('resultDogName').textContent = dog.name;
+    document.getElementById('resultDogDetail').textContent = `${dog.breed} · ${dog.age}살 · ${dog.size}`;
+    document.getElementById('resultDogMeta').textContent = `활동량 ${dog.activity} · ${dog.temperament.join(', ') || '온순'}`;
+
+    document.getElementById('resultSeniorName').textContent = senior.name + ' 님';
+    document.getElementById('resultSeniorDetail').textContent = `${senior.age}세 · 양육경력 ${senior.experience}년`;
+    document.getElementById('resultSeniorMeta').textContent = `공원 ${senior.parkDist}m · ${senior.homeSize}평`;
+
+    // 점수 항목
+    const items = [
+        { name: '💪 체력 적합도', score: result.scores.physical, max: 25 },
+        { name: '🏠 공간 적합도', score: result.scores.spatial, max: 20 },
+        { name: '🎓 경험 적합도', score: result.scores.experience, max: 20 },
+        { name: '🛡️ 안전 적합도', score: result.scores.safety, max: 15 },
+        { name: '⏰ 시간 적합도', score: result.scores.schedule, max: 10 },
+        { name: '💝 정서 적합도', score: result.scores.emotional, max: 10 }
+    ];
+    document.getElementById('scoreBreakdown').innerHTML = items.map(i => `
+        <div class="score-item">
+            <div class="score-item-header">
+                <span class="score-item-name">${i.name}</span>
+                <span class="score-item-value">${i.score} / ${i.max}</span>
+            </div>
+            <div class="score-bar">
+                <div class="score-bar-fill" style="width: ${(i.score/i.max)*100}%"></div>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('aiContent').textContent = aiText;
+
+    // 경고
+    if (result.warnings.length) {
+        document.getElementById('warningsBox').style.display = 'block';
+        document.getElementById('warningsList').innerHTML = result.warnings.map(w => `• ${w}`).join('<br>');
+    } else {
+        document.getElementById('warningsBox').style.display = 'none';
+    }
+}
+
+// ============ 유틸 ============
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.content').scrollTop = 0;
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// 초기 페르소나 로드
+loadPersona(1);
+</script>
+
+</body>
+</html>
